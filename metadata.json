@@ -1,0 +1,6 @@
+{
+  "name": "Math Sathi",
+  "description": "Class 1 to 10 mathematics learning companion featuring an AI Camera Math Scanner for instant step-by-step solutions.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
