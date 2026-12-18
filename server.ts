@@ -336,6 +336,44 @@ app.post("/api/math/solve-text", async (req, res) => {
       return;
     }
 
+    // Solve basic numeric multiplication locally instead of relying on an AI response.
+    // Keep the match narrow so algebraic expressions continue through the normal solver.
+    const multiplicationMatch = question.trim().match(
+      /^(-?\d+(?:\.\d+)?)\s*(?:×|\*|\bx\b)\s*(-?\d+(?:\.\d+)?)$/i
+    );
+    if (multiplicationMatch) {
+      const left = Number(multiplicationMatch[1]);
+      const right = Number(multiplicationMatch[2]);
+      const product = left * right;
+      if (Number.isFinite(product)) {
+        const formatNumber = (value: number) =>
+          Number.isInteger(value) ? String(value) : String(Number(value.toFixed(10)));
+        const leftText = formatNumber(left);
+        const rightText = formatNumber(right);
+        const answerText = formatNumber(product);
+        res.json({
+          solution: {
+            isValidMathProblem: true,
+            errorReason: "",
+            recognizedQuestion: leftText + " × " + rightText,
+            detectedClass: classLevel || "Class 3",
+            topic: "Arithmetic",
+            diagramSummary: "",
+            givenData: ["First number: " + leftText, "Second number: " + rightText],
+            formulaUsed: "Product = first number × second number",
+            steps: [
+              { stepNumber: 1, title: "Write the multiplication", explanation: "Multiply the two given numbers.", mathExpression: leftText + " \\times " + rightText },
+              { stepNumber: 2, title: "Calculate the product", explanation: "The product of " + leftText + " and " + rightText + " is " + answerText + ".", mathExpression: leftText + " \\times " + rightText + " = " + answerText },
+            ],
+            finalAnswer: answerText,
+            finalAnswerLatex: answerText,
+            verificationTip: "Check the result by dividing the product by either factor.",
+          },
+        });
+        return;
+      }
+    }
+
     const ai = getGeminiClient();
     const contextParts: string[] = [];
     if (typeof classLevel === "string" && classLevel.trim()) {
